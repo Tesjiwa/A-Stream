@@ -949,8 +949,13 @@ function playDash(s,src,bad,id){
    if(t===shaka.net.NetworkingEngine.RequestType.LICENSE){for(var k in lh)r.headers[k]=lh[k];
     /* lisensi DRM lewat server (bukan langsung dari browser): bebas CORS dan ditandatangani server (IonTV). Token header sama dengan sumbernya; relay lewat node tetap memakai server utama */
     var pm=String(src||'').match(/^(https?:\/\/[^/]+)\/(?:nx\/[\w-]+\/)?([^/]+)\/https?\/[^/]+/),pb=pm?pm[1]+'/'+pm[2]:(BASE?BASE+'/e30':'');
-    if(pb)r.uris=r.uris.map(function(u){try{var z=new URL(u,location.href);if(z.protocol!=='http:'&&z.protocol!=='https:')return u;if(z.href.indexOf(pb+'/')===0||z.origin===location.origin&&/^\/[^/]+\/https?\//.test(z.pathname))return u;
-     var _lu=pb+'/'+z.protocol.slice(0,-1)+'/'+z.host+z.pathname+z.search;if(_tk)_lu+=(_lu.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);return _lu}catch(e){return u}});
+    if(pb)r.uris=r.uris.map(function(u){try{var z=new URL(u,location.href);if(z.protocol!=='http:'&&z.protocol!=='https:')return u;
+     var _lu='';
+     if(z.href.indexOf(pb+'/')===0)_lu=z.href;
+     else if(z.origin===location.origin&&/^\/[^/]+\/https?\//.test(z.pathname))_lu=(BASE||location.origin)+z.pathname+z.search;
+     else _lu=pb+'/'+z.protocol.slice(0,-1)+'/'+z.host+z.pathname+z.search;
+     if(_tk&&_lu.indexOf('dtv_tok=')<0)_lu+=(_lu.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);
+     return _lu}catch(e){return u}});
     return}
    if(!src||!/^https?:\/\//i.test(src))return;
    var m=src.match(/^(https?:\/\/[^/]+)\/([^/]+)\/https?:\/\/[^/]+/);if(!m)return;
@@ -983,7 +988,7 @@ function playDash(s,src,bad,id){
     try{if(p.retryStreaming&&p.retryStreaming())return}catch(x){}
     setTimeout(function(){if(S.shaka===p&&S.cur)play(S.cur,true)},800);return;
    }
-   fail(e,false);
+   fail(e,v.currentTime===0);
   });
   p.attach(v).then(function(){return p.load(src)}).then(ok).catch(function(e){fail(e,true)});
  }).catch(function(e){bad(shWhy(e))});
