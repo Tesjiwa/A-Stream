@@ -789,7 +789,7 @@ function next(){
    url=nodeUrl(a.nd,s.p);       /* lewat gateway server utama: sama asal dengan halaman, bebas mixed-content */
   }
   $('nGrp').textContent=S.cur.g+(S.cur.s.length>1?' · '+S.cur.s.length+' sumber':'')+(a.nd?' · '+nodeName(a.nd):'');
-  var _tk=(localStorage.getItem('dtv_tok')||'');if(_tk&&url&&/^https?:\/\/(?:localhost|127\.0\.0\.1|[^\/]+\.trycloudflare\.com)/i.test(url)){url+=(url.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);}
+  var _tk=(localStorage.getItem('dtv_tok')||'');if(_tk&&url&&BASE&&url.indexOf(BASE)===0){url+=(url.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);}
   S.curA={c:S.cur.i,u:s.u,px:a.px?1:0,us:a.nd?1:0,nd:a.nd||''};
   var tag=(a.nd?'node '+nodeName(a.nd):a.px?'proxy':'langsung')+(S.cur.s.length>1?' #'+(a.i+1):'');
   var base0=BASE;
@@ -944,11 +944,13 @@ function playDash(s,src,bad,id){
   p.addEventListener('textchanged',function(){if(S.modal===$('mQ')&&S.qt==='t')paintQ()});
   p.addEventListener('variantchanged',function(){if(S.vlock)try{var t=p.getVariantTracks().filter(function(x){return x.active})[0];if(t&&t.height!==S.vlock.h)console.warn('[DTV] Shaka pindah varian sendiri',t.height,'!=',S.vlock.h)}catch(x){}});
   try{p.getNetworkingEngine().registerRequestFilter(function(t,r){
+   var _tk=(localStorage.getItem('dtv_tok')||'');
+   if(_tk)r.headers['X-DTV-Token']=_tk;
    if(t===shaka.net.NetworkingEngine.RequestType.LICENSE){for(var k in lh)r.headers[k]=lh[k];
     /* lisensi DRM lewat server (bukan langsung dari browser): bebas CORS dan ditandatangani server (IonTV). Token header sama dengan sumbernya; relay lewat node tetap memakai server utama */
     var pm=String(src||'').match(/^(https?:\/\/[^/]+)\/(?:nx\/[\w-]+\/)?([^/]+)\/https?\/[^/]+/),pb=pm?pm[1]+'/'+pm[2]:(BASE?BASE+'/e30':'');
     if(pb)r.uris=r.uris.map(function(u){try{var z=new URL(u,location.href);if(z.protocol!=='http:'&&z.protocol!=='https:')return u;if(z.href.indexOf(pb+'/')===0||z.origin===location.origin&&/^\/[^/]+\/https?\//.test(z.pathname))return u;
-     return pb+'/'+z.protocol.slice(0,-1)+'/'+z.host+z.pathname+z.search}catch(e){return u}});
+     var _lu=pb+'/'+z.protocol.slice(0,-1)+'/'+z.host+z.pathname+z.search;if(_tk)_lu+=(_lu.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);return _lu}catch(e){return u}});
     return}
    if(!src||!/^https?:\/\//i.test(src))return;
    var m=src.match(/^(https?:\/\/[^/]+)\/([^/]+)\/https?:\/\/[^/]+/);if(!m)return;
@@ -961,7 +963,7 @@ function playDash(s,src,bad,id){
   function fail(e,retry){
    if(S.shaka!==p)return;
    var c0=((e&&(e.detail||e))||{}).code;
-   if(retry&&c0===6001&&ksys&&ksys!=='org.w3.clearkey'&&tr<RB.length){      /* coba tingkat robustness yang lebih longgar */
+   if(retry&&(c0===6001||c0===6008)&&ksys&&ksys!=='org.w3.clearkey'&&tr<RB.length){      /* coba tingkat robustness yang lebih longgar */
     var adv={};adv[ksys]={videoRobustness:RB[tr],audioRobustness:RB[tr]};tr++;
     try{p.configure({drm:{advanced:adv}})}catch(x){}
     return p.load(src).then(ok).catch(function(e2){fail(e2,true)});
