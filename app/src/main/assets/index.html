@@ -346,28 +346,34 @@ body.tv .row:focus{background:var(--grad);border-color:transparent;transform:non
 @keyframes splIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @keyframes splBar{to{width:100%}}
 /* ---------- OSD Android TV: Kartu Zapping Premium & Remote D-Pad ---------- */
-#tvOsd{display:none;position:absolute;left:0;top:0;right:0;bottom:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(4,7,18,.78) 0%,rgba(4,7,18,.28) 46%,transparent 75%),linear-gradient(0deg,rgba(4,7,18,.72) 0%,transparent 28%);opacity:0;transition:opacity .22s ease-out}
+#tvOsd{display:none;position:absolute;left:0;top:0;right:0;bottom:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(4,7,18,.82) 0%,rgba(4,7,18,.34) 48%,transparent 76%),linear-gradient(0deg,rgba(4,7,18,.74) 0%,transparent 30%);opacity:0;transition:opacity .22s ease-out}
 body.tv .full .screen.ui #tvOsd{display:block;opacity:1}
 body.tv .full .top,body.tv .full .bot{display:none!important}
-.tv-zap{position:absolute;left:4.2%;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);width:54%;max-width:34rem}
-.tv-adj{display:flex;align-items:center;padding-left:1.1rem;font-size:1.18rem;font-weight:700;color:rgba(236,238,251,.82);text-shadow:0 2px 10px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.6rem}
-.tv-adj b{font-size:.82rem;font-weight:800;color:#38bdf8;margin-right:.6rem;font-variant-numeric:tabular-nums;opacity:.9}
+.tv-zap{position:absolute;left:4.2%;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);width:56%;max-width:36rem}
+.tv-adj{display:flex;align-items:center;padding-left:1.1rem;font-size:1.15rem;font-weight:700;color:rgba(236,238,251,.82);text-shadow:0 2px 10px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.55rem}
+.tv-adj b{font-size:.82rem;font-weight:800;color:#38bdf8;margin-right:.6rem;font-variant-numeric:tabular-nums;opacity:.92}
 .tv-prev{margin-bottom:.65rem}
 .tv-next{margin-top:.65rem}
-.tv-cur{padding:2px;border-radius:1.25rem;background:linear-gradient(100deg,#38bdf8 0%,#34d399 55%,#22c55e 100%);box-shadow:0 12px 32px rgba(0,0,0,.75),0 0 24px rgba(56,189,248,.32)}
-.tv-cur-in{display:flex;align-items:center;background:linear-gradient(135deg,rgba(11,17,34,.96),rgba(17,26,48,.94));border-radius:1.15rem;padding:.85rem 1.15rem .85rem .9rem}
-.tv-lg{width:4.8rem;height:3.4rem;border-radius:.75rem;background:#f8fafc;color:#0f172a;font-weight:900;font-size:1.15rem;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;margin-right:1rem;box-shadow:inset 0 0 0 1px rgba(15,23,42,.12)}
+.tv-cur{padding:2px;border-radius:1.25rem;background:linear-gradient(100deg,#38bdf8 0%,#34d399 55%,#22c55e 100%);box-shadow:0 12px 32px rgba(0,0,0,.78),0 0 24px rgba(56,189,248,.3)}
+.tv-cur-in{display:flex;align-items:center;background:linear-gradient(135deg,rgba(10,16,32,.97),rgba(16,25,46,.95));border-radius:1.15rem;padding:.9rem 1.15rem .9rem .95rem}
+.tv-lg{width:4.8rem;height:3.5rem;border-radius:.75rem;background:#f8fafc;color:#0f172a;font-weight:900;font-size:1.15rem;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;margin-right:1rem;box-shadow:inset 0 0 0 1px rgba(15,23,42,.12)}
 .tv-lg img{width:100%;height:100%;object-fit:contain;padding:.3rem}
 .tv-info{flex:1;min-width:0;margin-right:.9rem}
 .tv-hd{display:flex;align-items:center;min-width:0}
-.tv-num{flex:none;background:rgba(56,189,248,.2);border:1px solid rgba(56,189,248,.45);color:#7dd3fc;font-weight:900;font-size:.82rem;padding:.08rem .5rem;border-radius:.45rem;margin-right:.55rem;font-variant-numeric:tabular-nums}
+.tv-num{flex:none;background:rgba(56,189,248,.2);border:1px solid rgba(56,189,248,.45);color:#7dd3fc;font-weight:900;font-size:.8rem;padding:.08rem .5rem;border-radius:.45rem;margin-right:.55rem;font-variant-numeric:tabular-nums}
 .tv-num:empty{display:none}
-.tv-hd b{font-size:1.38rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
-.tv-sub{display:flex;align-items:center;margin-top:.22rem;font-size:.9rem;font-weight:700;color:#fbbf24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tv-lv{display:inline-flex;align-items:center;flex:none;margin-right:.55rem;padding:.08rem .45rem;border-radius:99px;background:rgba(244,63,94,.22);border:1px solid rgba(244,63,94,.55);color:#fda4af;font-size:.66rem;font-weight:900;letter-spacing:.04em}
-.tv-lv::before{content:"";width:.38rem;height:.38rem;border-radius:50%;background:#fb7185;margin-right:.3rem}
-.tv-prog{height:.22rem;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-top:.42rem}
+.tv-hd b{font-size:1.34rem;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.tv-cat{flex:none;margin-left:.55rem;padding:.1rem .5rem;border-radius:.4rem;background:rgba(255,255,255,.08);color:#cbd5e1;font-size:.66rem;font-weight:700;white-space:nowrap}
+.tv-cat:empty{display:none}
+.tv-sub{display:flex;align-items:center;margin-top:.28rem;font-size:.94rem;font-weight:700;color:#fbbf24;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-lv{display:inline-flex;align-items:center;flex:none;margin-right:.5rem;padding:.08rem .46rem;border-radius:99px;background:rgba(244,63,94,.22);border:1px solid rgba(244,63,94,.55);color:#fda4af;font-size:.65rem;font-weight:900;letter-spacing:.04em}
+.tv-lv::before{content:"";width:.36rem;height:.36rem;border-radius:50%;background:#fb7185;margin-right:.28rem}
+.tv-epgbox{margin-top:.38rem}
+.tv-epgrow{display:flex;align-items:center;justify-content:space-between;font-size:.7rem;font-weight:700;color:#94a3b8;font-variant-numeric:tabular-nums;margin-bottom:.22rem}
+.tv-epgrow span:last-child{color:#7dd3fc;font-weight:800}
+.tv-prog{height:.24rem;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden}
 .tv-prog i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);border-radius:99px}
+.tv-nxt{margin-top:.26rem;font-size:.7rem;font-weight:600;color:rgba(203,213,225,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv-meta{display:flex;flex-direction:column;align-items:flex-end;flex:none}
 .tv-srv{padding:.34rem .82rem;border-radius:99px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#042f1a;font-weight:900;font-size:.76rem;white-space:nowrap;box-shadow:0 2px 10px rgba(34,197,94,.35)}
 .tv-qtag{margin-top:.34rem;font-size:.7rem;font-weight:800;color:#94a3b8;white-space:nowrap}
@@ -422,9 +428,13 @@ body.tv .panel .hint{font-size:.66rem;opacity:.88;color:rgba(226,232,240,.8)!imp
           <div class="tv-cur"><div class="tv-cur-in">
             <div class="tv-lg" id="tvCurLg"></div>
             <div class="tv-info">
-              <div class="tv-hd"><span class="tv-num" id="tvCurNum"></span><b id="tvCurName"></b></div>
-              <div class="tv-sub"><span class="tv-lv">LIVE</span><span id="tvCurSub"></span></div>
-              <div class="tv-prog" id="tvProg" hidden><i id="tvProgBar"></i></div>
+              <div class="tv-hd"><span class="tv-num" id="tvCurNum"></span><b id="tvCurName"></b><span class="tv-cat" id="tvCurCat"></span></div>
+              <div class="tv-sub"><span class="tv-lv" id="tvCurLv" hidden>LIVE</span><span id="tvCurSub"></span></div>
+              <div class="tv-epgbox" id="tvEpgBox" hidden>
+                <div class="tv-epgrow"><span id="tvEpgTime"></span><span id="tvEpgRem"></span></div>
+                <div class="tv-prog"><i id="tvProgBar"></i></div>
+                <div class="tv-nxt" id="tvEpgNxt" hidden></div>
+              </div>
             </div>
             <div class="tv-meta">
               <span class="tv-srv" id="tvCurSrv"></span>
@@ -476,10 +486,19 @@ body.tv .panel .hint{font-size:.66rem;opacity:.88;color:rgba(226,232,240,.8)!imp
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-var WV=/; wv\)|Version\/4\.0 Chrome/i.test(navigator.userAgent);
-var IS_TV=(WV&&!/Mobi|Android.*Mobile/i.test(navigator.userAgent))||/BRAVIA|AFT|MIBOX|SHIELD|SmartTV|GoogleTV|Android TV/i.test(navigator.userAgent);
-if(IS_TV&&document.body.className.indexOf('tv')<0)document.body.className+=' tv';
 var ls={g:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var UA=navigator.userAgent||'';
+var WV=/; wv\)|Version\/4\.0 Chrome/i.test(UA);
+var IS_TV=WV||(/Android/i.test(UA)&&(!/Mobi/i.test(UA)||(navigator.maxTouchPoints||0)===0))||/BRAVIA|AFT|MIBOX|SHIELD|SmartTV|GoogleTV|Android TV|HG680|B860|STB|OTT|MBOX|X96|MXQ|TX3|TX6|H96|T95|HK1/i.test(UA)||/[?&]tv=1/.test(location.search)||ls.g('dtv_tv')==='1';
+function enableTvMode(){
+ IS_TV=true;ls.s('dtv_tv','1');
+ if(!document.body)return;
+ if(document.body.className.indexOf('tv')<0)document.body.className+=' tv';
+ var a=document.getElementById('app');
+ if(a&&a.className.indexOf('full')<0)a.className+=' full';
+}
+if(IS_TV)enableTvMode();
+document.addEventListener('DOMContentLoaded',function(){if(IS_TV)enableTvMode()});
 /* ---------- penemuan alamat server ----------
    Server berjalan di balik Cloudflare Quick Tunnel yang alamatnya berganti setiap dinyalakan. start_tunnel.py menulis
    alamat terbaru ke server.json di GitHub; halaman ini membacanya dari sana. Urutan pencarian:
@@ -634,7 +653,7 @@ var SPL_MS=2800,splT0=Date.now(),splDone=false;
 function hideSpl(){var s=$('spl');if(!s||splDone)return;splDone=true;s.className='spl out';setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},600)}
 function splReady(){var w=(S.lg&&LOGO.p&&!LOGO.url)?Promise.race([LOGO.p,new Promise(function(r){setTimeout(r,3000)})]):Promise.resolve();
  w.then(function(){setTimeout(hideSpl,Math.max(0,SPL_MS-(Date.now()-splT0)))})}
-if(NATIVE){var s0=$('spl');if(s0&&s0.parentNode)s0.parentNode.removeChild(s0);splDone=true}
+if(NATIVE){enableTvMode();var s0=$('spl');if(s0&&s0.parentNode)s0.parentNode.removeChild(s0);splDone=true}
 else setTimeout(hideSpl,9000);
 
 /* ---------- util ---------- */
@@ -667,7 +686,7 @@ function lib(n){
 }
 
 /* ---------- data saluran (dari admin) ---------- */
-function load(first){
+function load(first){if(IS_TV)enableTvMode();
  return F('/api/channels').then(function(r){if(!r.ok)throw Error('HTTP '+r.status);
   try{var dh=r.headers&&r.headers.get&&r.headers.get('date'),sv=dh?Date.parse(dh):0;if(sv){var sk=(sv-Date.now())/1000;if(Math.abs(sk)<172800)S.skew=sk}}catch(e){}   /* samakan jam perangkat dengan server */
   return r.json()}).then(function(d){
@@ -740,9 +759,14 @@ function mkRow(x){
  var r=d.firstChild,fv=d.lastChild;
  r.setAttribute('data-k',x.i);fv.setAttribute('data-k',x.i);
  r.querySelector('.no').textContent=S.num[x.i];logo(x,r.querySelector('.lg'));
- r.querySelector('b').textContent=x.n;r.querySelector('small').textContent=x.g+(x.s.length>1?' · '+x.s.length+' sumber':'');
- if(x.ev&&evFmt(x.ev)){r.querySelector('b').textContent=x.el||x.n;r.querySelector('small').textContent=x.en||x.g;
-  var et=document.createElement('span');et._x=x;paintEv(et);r.insertBefore(et,r.querySelector('.eq'))}
+ var evMode=isEv(x.g)||!!x.el;
+ r.querySelector('b').textContent=x.n;
+ var regSub=x.en?((x.t0?fmtHm(x.t0)+' · ':'')+x.en):(x.g+(x.s.length>1?' · '+x.s.length+' sumber':''));
+ r.querySelector('small').textContent=regSub;
+ if(evMode&&x.ev&&evFmt(x.ev)){
+  r.querySelector('b').textContent=x.el||x.n;r.querySelector('small').textContent=x.en||x.g;
+  var et=document.createElement('span');et._x=x;paintEv(et);r.insertBefore(et,r.querySelector('.eq'));
+ }
  if(S.cur&&S.cur.i===x.i)r.classList.add('on');
  if(S.favs.indexOf(x.i)>=0)fv.classList.add('on');
  r.onclick=function(){play(x)};
@@ -770,6 +794,10 @@ function more(){
  if(bodyTv()){var rs=chs.querySelectorAll('.row'),e=rs[old]||rs[rs.length-1];if(e)e.focus()}
 }
 function nbr(d){var l=S.view.length&&S.view.indexOf(S.cur)>=0?S.view:S.all;if(!l.length)return null;var i=S.cur?l.indexOf(S.cur):-1;return l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length]}
+function fmtHm(sec){
+ var d=new Date(sec*1000),hh=d.getHours(),mm=d.getMinutes();
+ return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+}
 function paintTvOsd(){
  var c=S.cur,pv=nbr(-1),nx=nbr(1);if(!c)return;
  var pEl=$('tvPrev'),nEl=$('tvNext');
@@ -777,13 +805,22 @@ function paintTvOsd(){
  nEl.innerHTML=nx&&nx!==c?'<b>'+(S.num[nx.i]||'')+'</b>'+esc(nx.n):'';
  $('tvCurNum').textContent=S.num[c.i]||'';
  $('tvCurName').textContent=c.n||'';
- var sub=(c.el&&c.el!==c.n?c.el:c.g)||'';
+ var evMode=isEv(c.g)||!!c.el;
+ $('tvCurCat').textContent=evMode?'':(c.g||'');
+ var lvEl=$('tvCurLv');
+ if(lvEl)lvEl.hidden=!(evMode&&evState(c)==='lv');
+ var sub=evMode?((c.el&&c.el!==c.n?c.el+(c.en?' · '+c.en:''):(c.en||c.g))||''):(c.en||c.g||'');
  $('tvCurSub').textContent=sub;
- var pg=$('tvProg'),pb=$('tvProgBar');
+ var box=$('tvEpgBox'),pb=$('tvProgBar'),tm=$('tvEpgTime'),rm=$('tvEpgRem'),nxEl=$('tvEpgNxt');
  if(c.t0&&c.t1&&c.t1>c.t0){
   var now=Date.now()/1000+(S.skew||0),pct=Math.max(2,Math.min(100,((now-c.t0)/(c.t1-c.t0))*100));
-  pg.hidden=false;pb.style.width=pct.toFixed(1)+'%';
- }else pg.hidden=true;
+  var leftMin=Math.max(0,Math.ceil((c.t1-now)/60));
+  box.hidden=false;
+  pb.style.width=pct.toFixed(1)+'%';
+  tm.textContent=fmtHm(c.t0)+' – '+fmtHm(c.t1);
+  rm.textContent=now<c.t0?'Segera tayang':(leftMin>0?'Sisa '+leftMin+' mnt':'Segera berakhir');
+  if(c.nx){nxEl.hidden=false;nxEl.textContent='Berikutnya: '+c.nx}else nxEl.hidden=true;
+ }else{box.hidden=true;nxEl.hidden=true}
  var sc=c.s?c.s.length:1;
  $('tvCurSrv').textContent='Tersedia '+sc+' server';
  var qh=(S.vlock&&S.vlock.h)?(S.vlock.h+'p'):(S.hq&&S.hq.h)?(S.hq.h+'p'):(v.videoHeight?(v.videoHeight+'p'):'Auto HD');
@@ -856,7 +893,7 @@ function chain(c,loc){
 }
 function needPx(s){return s.m!=='file'&&!!s.p&&(!!s.x||S.pm==='always'||(location.protocol==='https:'&&/^http:/i.test(s.u)))}
 function play(c,keep){
- clearTimeout(S.afT);S.afOn=true;S.cur=c;app.classList.remove('drawer');ls.s('dtv_l3',c.i);
+ clearTimeout(S.afT);S.afOn=true;S.cur=c;clearTimeout(drwT);clearTimeout(drwT);app.classList.remove('drawer');ls.s('dtv_l3',c.i);
  if(bodyTv()){if(!S.full)setFull(true);else if(!S.modal)scr.focus()}
  /* keep=true (sambung ulang otomatis): pilihan resolusi pengguna JANGAN kembali ke Otomatis */
  if(!(keep===true&&S.qs)){S.qs={v:-1,a:-1,t:-1};S.vlock=null;S.vt=null;S.hq=null}
@@ -1152,7 +1189,7 @@ function lockLand(on){
  }}catch(e){}
  return false;
 }
-function setFull(b){
+function setFull(b){if(!arguments[0]&&bodyTv())return setFull(true);if(!b&&bodyTv())b=true;
  S.full=b;app.classList.toggle('full',b);$('bF').innerHTML=ic(b?'fx':'fs');showUI();
  if(b)clearTimeout(S.afT);
  else{S.afOn=true;bumpFull()}                         // keluar dari layar penuh: layar penuh otomatis aktif lagi setelah diam beberapa detik
@@ -1383,22 +1420,45 @@ q.addEventListener('blur',function(){q.readOnly=true});
 function editSearch(){q.readOnly=false;q.focus();try{var n=q.value.length;q.setSelectionRange(n,n)}catch(e){}}
 q.onclick=function(){if(q.readOnly)editSearch()};
 
+var drwT=0;
+function bumpTvDrawer(){
+ clearTimeout(drwT);
+ if(!bodyTv()||!app.classList.contains('drawer'))return;
+ drwT=setTimeout(function(){
+  if(!app.classList.contains('drawer'))return;
+  if(S.modal||(document.activeElement===q&&!q.readOnly)){bumpTvDrawer();return}
+  closeTvDrawer();
+ },6000);
+}
+var drwT=0;
+function bumpTvDrawer(){
+ clearTimeout(drwT);
+ if(!bodyTv()||!app.classList.contains('drawer'))return;
+ drwT=setTimeout(function(){
+  if(!app.classList.contains('drawer'))return;
+  if(S.modal||(document.activeElement===q&&!q.readOnly)){bumpTvDrawer();return}
+  closeTvDrawer();
+ },6000);
+}
 function openTvDrawer(){
  if(!S.full)setFull(true);
  app.classList.add('drawer');
  scr.classList.remove('ui');
- var h=panel.querySelector('.hint');if(h)h.textContent='OK: putar · ▲▼ pindah · ▶ tutup · Kembali: tutup';
+ var h=panel.querySelector('.hint');if(h)h.textContent='OK: putar · ▲▼ pindah · ▶ tutup (auto-tutup 6 dtk)';
  var r=chs.querySelector('.row.on')||chs.querySelector('.row')||$('gBtn');
  if(r){
   try{r.scrollIntoView({block:'center'})}catch(e){}
   try{r.focus({preventScroll:true})}catch(e){r.focus()}
   setTimeout(function(){if(app.classList.contains('drawer')&&!panel.contains(document.activeElement)){try{r.focus({preventScroll:true})}catch(e){r.focus()}}},30);
  }
+ bumpTvDrawer();
 }
 function closeTvDrawer(){
+ clearTimeout(drwT);
  app.classList.remove('drawer');
  if(!S.modal)try{scr.focus({preventScroll:true})}catch(e){scr.focus()}
 }
+if(!chs._drwBound){chs._drwBound=true;chs.addEventListener('scroll',bumpTvDrawer,{passive:true})}
 function back(){
  if(S.modal){closeModal();return true}
  if(app.classList.contains('drawer')){closeTvDrawer();return true}
@@ -1425,7 +1485,7 @@ document.addEventListener('keydown',function(e){
  var chDn=key==='ChannelDown'||key==='PageDown'||key==='MediaTrackPrevious'||(noKey&&(k===167||k===34||k===88));
  var isNum=/^[0-9]$/.test(key||'');
  if(!(dir||enter||isBack||chUp||chDn||isNum))return;
- if(document.body.className.indexOf('tv')<0){document.body.className+=' tv';if(!S.full)setFull(true)}
+ if(document.body.className.indexOf('tv')<0){enableTvMode();if(!S.full)setFull(true)}
  bumpFull();
  if(S.unmute){S.unmute=false;v.muted=false}
  var a=document.activeElement,typing=a===q&&!q.readOnly;
@@ -1444,6 +1504,7 @@ document.addEventListener('keydown',function(e){
   e.preventDefault();
   if(S.modal){nav(dir);return}
   if(bodyTv()&&app.classList.contains('drawer')){
+   bumpTvDrawer();
    if(!panel.contains(a)){var f0=defFocus();if(f0)f0.focus();return}
    if(dir==='right'){
     if(a&&a.classList&&a.classList.contains('fv')){var rw0=a.parentNode.querySelector('.row');if(rw0){rw0.focus();return}}
@@ -1524,7 +1585,7 @@ function boot(again){
  }).then(splReady);
 }
 boot();
-setInterval(refresh,60000);
+setInterval(refresh,60000);setTimeout(refresh,8000);setTimeout(refresh,20000);
 setInterval(tickEv,10000);      /* badge jam -> SEDANG LIVE -> Selesai berganti sendiri tanpa menunggu data baru dari server */
 })();
 </script>
