@@ -394,16 +394,16 @@ body.tv .full .top,body.tv .full .bot{display:none!important}
 body.tv .stage{width:100%!important;height:100%!important;flex:1!important}
 body.tv .screen{border-radius:0!important;box-shadow:none!important}
 body.tv .top,body.tv .bot,body.tv .pn,body.tv .pho{display:none!important}
-body.tv .panel{position:absolute!important;right:1.25rem;top:1.25rem;bottom:1.25rem;margin:0!important;width:23.5rem;min-width:0;max-width:44%;flex:none;border-radius:1.35rem!important;background:rgba(9,13,26,.78)!important;border:1px solid rgba(255,255,255,.16)!important;color:#eef1ff!important;box-shadow:0 16px 42px rgba(0,0,0,.78)!important;z-index:20;transform:translateX(118%);visibility:hidden;pointer-events:none;transition:transform .24s cubic-bezier(.2,.85,.25,1),visibility .24s}
-body.tv #app.drawer .panel{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
-body.tv .panel .pill,body.tv .panel .srch input{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
-body.tv .panel .now{background:rgba(255,255,255,.07)!important}
+body.tv .panel{display:flex!important;flex-direction:column!important;position:absolute!important;right:1.25rem!important;top:1.25rem!important;bottom:1.25rem!important;left:auto!important;margin:0!important;width:23.5rem!important;min-width:0!important;max-width:44%!important;flex:none!important;border-radius:1.35rem!important;background:rgba(9,13,26,.82)!important;border:1px solid rgba(255,255,255,.18)!important;color:#eef1ff!important;box-shadow:0 16px 42px rgba(0,0,0,.82)!important;z-index:25!important;transform:translateX(120%)!important;visibility:hidden!important;pointer-events:none!important;transition:transform .22s cubic-bezier(.2,.85,.25,1),visibility .22s!important}
+body.tv #app.drawer .panel{display:flex!important;transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+body.tv .panel .pill,body.tv .panel .srch input{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.16)!important;color:#fff!important}
+body.tv .panel .now{background:rgba(255,255,255,.08)!important}
 body.tv .panel .nm b,body.tv .panel .no,body.tv .panel .wm{color:#fff!important}
-body.tv .panel .nm small,body.tv .panel .fv{color:rgba(226,232,240,.72)!important}
-body.tv .panel .row:hover{background:rgba(255,255,255,.1)!important}
-body.tv .panel .row.on{background:rgba(56,189,248,.18)!important}
+body.tv .panel .nm small,body.tv .panel .fv{color:rgba(226,232,240,.75)!important}
+body.tv .panel .row:hover{background:rgba(255,255,255,.12)!important}
+body.tv .panel .row.on{background:rgba(56,189,248,.22)!important}
 body.tv .panel .row:focus{background:var(--grad)!important;color:#fff!important}
-body.tv .panel .hint{font-size:.66rem;opacity:.85;color:rgba(226,232,240,.78)!important}
+body.tv .panel .hint{font-size:.66rem;opacity:.88;color:rgba(226,232,240,.8)!important}
 /* ---------- END TV DRAWER ---------- */
 </style>
 <style id="dtvcol">:root:root:root{--ac:#ea580c;--ac2:#db2777;--gA:#ea580c;--gM:#e23f41;--gB:#db2777;--acr:234,88,12;--ac2r:219,39,119;--glr:234,88,12;--sel:rgba(234,88,12,.12)}</style></head>
@@ -1343,11 +1343,12 @@ function visible(el){return el.offsetWidth>0&&el.offsetHeight>0&&getComputedStyl
 function focusables(root){var a=root.querySelectorAll('[data-f]'),o=[];for(var i=0;i<a.length;i++)if(visible(a[i])&&!a[i].disabled)o.push(a[i]);return o}
 function defFocus(){
  if(S.modal)return S.modal.querySelector('.on[data-f]')||S.modal.querySelector('[data-f]');
+ if(bodyTv()&&app.classList.contains('drawer'))return chs.querySelector('.row.on')||chs.querySelector('.row')||$('gBtn');
  if(S.full)return scr;
  return chs.querySelector('.row.on')||chs.querySelector('.row')||scr;
 }
 function nav(dir){
- var root=S.modal||document,cur=document.activeElement;
+ var root=S.modal||(bodyTv()&&app.classList.contains('drawer')?panel:document),cur=document.activeElement;
  if(dir==='down'&&S.modal===$('mQ')&&cur&&cur.parentNode&&cur.parentNode.className==='tabs'){var q1=$('qb').querySelector('.on')||$('qb').querySelector('.qi');if(q1){q1.focus();return}}
  if(!S.modal&&cur&&cur.parentNode&&cur.parentNode.className==='rw'&&chs.contains(cur)){   // jalur cepat di daftar saluran
   var rw=cur.parentNode,onFv=cur.classList.contains('fv'),sib,t;
@@ -1386,13 +1387,17 @@ function openTvDrawer(){
  if(!S.full)setFull(true);
  app.classList.add('drawer');
  scr.classList.remove('ui');
- var h=panel.querySelector('.hint');if(h)h.textContent='OK: putar · ▲▼ pindah · ▶ tutup daftar · Kembali: tutup';
+ var h=panel.querySelector('.hint');if(h)h.textContent='OK: putar · ▲▼ pindah · ▶ tutup · Kembali: tutup';
  var r=chs.querySelector('.row.on')||chs.querySelector('.row')||$('gBtn');
- if(r){try{r.scrollIntoView({block:'center'})}catch(e){}setTimeout(function(){if(app.classList.contains('drawer'))r.focus()},25)}
+ if(r){
+  try{r.scrollIntoView({block:'center'})}catch(e){}
+  try{r.focus({preventScroll:true})}catch(e){r.focus()}
+  setTimeout(function(){if(app.classList.contains('drawer')&&!panel.contains(document.activeElement)){try{r.focus({preventScroll:true})}catch(e){r.focus()}}},30);
+ }
 }
 function closeTvDrawer(){
  app.classList.remove('drawer');
- if(!S.modal)scr.focus();
+ if(!S.modal)try{scr.focus({preventScroll:true})}catch(e){scr.focus()}
 }
 function back(){
  if(S.modal){closeModal();return true}
@@ -1437,11 +1442,16 @@ document.addEventListener('keydown',function(e){
  if(chDn){e.preventDefault();zap(-1);return}
  if(dir){
   e.preventDefault();
-  if(!S.modal&&bodyTv()&&app.classList.contains('drawer')){
-   if(dir==='right'&&(!a||!a.classList||!a.classList.contains('row'))){closeTvDrawer();return}
+  if(S.modal){nav(dir);return}
+  if(bodyTv()&&app.classList.contains('drawer')){
+   if(!panel.contains(a)){var f0=defFocus();if(f0)f0.focus();return}
+   if(dir==='right'){
+    if(a&&a.classList&&a.classList.contains('fv')){var rw0=a.parentNode.querySelector('.row');if(rw0){rw0.focus();return}}
+    closeTvDrawer();return;
+   }
    nav(dir);return;
   }
-  if(!S.modal&&S.full){
+  if(S.full){
    if(dir==='down')zap(1);else if(dir==='up')zap(-1);else if(dir==='left'){if(bodyTv())openTvDrawer();else setFull(false)}else openQ();
    return;
   }
@@ -1449,7 +1459,23 @@ document.addEventListener('keydown',function(e){
  }
  if(enter){
   if(a===q){e.preventDefault();editSearch();return}
-  if(!S.modal&&S.full&&bodyTv()&&!app.classList.contains('drawer')){e.preventDefault();if(!scr.classList.contains('ui'))showUI();else openTvDrawer();return}
+  if(S.modal){
+   e.preventDefault();
+   if(a&&S.modal.contains(a)&&a.tagName==='BUTTON'){a.click();return}
+   var mf=defFocus();if(mf){mf.focus();if(mf.tagName==='BUTTON')mf.click()}
+   return;
+  }
+  if(bodyTv()&&app.classList.contains('drawer')){
+   e.preventDefault();
+   if(a&&panel.contains(a)&&a.tagName==='BUTTON'){a.click();return}
+   var df=defFocus();if(df)df.focus();
+   return;
+  }
+  if(bodyTv()&&S.full){
+   e.preventDefault();
+   if(!scr.classList.contains('ui'))showUI();else openTvDrawer();
+   return;
+  }
   if(a===scr){e.preventDefault();setFull(!S.full);return}
   if(a&&a.tagName==='BUTTON'){e.preventDefault();a.click();return}
   if(S.full){e.preventDefault();setFull(false);return}
