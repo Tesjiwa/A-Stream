@@ -1289,12 +1289,27 @@ function applyQ(){
   for(var j=0;j<v.textTracks.length;j++){var tt0=v.textTracks[j];if(tt0.kind==='subtitles'||tt0.kind==='captions')tt0.mode=(j===nti?'showing':'disabled')}
  }
 }
-function openQ(){if(!S.cur)return;S.qt='v';paintQ();refreshNodes();openModal($('mQ'),$('qb').querySelector('.on')||$('qb').querySelector('.qi')||$('qOk'))}
+function focusModalTarget(m, focusEl){
+ if(!m)return;
+ var t=focusEl||m.querySelector('.on[data-f]')||m.querySelector('[data-f]');
+ if(!t)return;
+ try{t.focus({preventScroll:true})}catch(e){try{t.focus()}catch(x){}}
+ setTimeout(function(){
+  if(S.modal!==m||!document.body.contains(t))return;
+  if(document.activeElement!==t)try{t.focus({preventScroll:true})}catch(e){try{t.focus()}catch(x){}}
+ },0);
+}
+function openQ(){
+ if(!S.cur)return;
+ S.qt='v';paintQ();refreshNodes();
+ var m=$('mQ');
+ openModal(m,$('qb').querySelector('.on[data-f]')||$('qb').querySelector('[data-f]')||$('qOk'));
+}
 $('bQ').onclick=openQ;$('qOk').onclick=closeModal;
 (function(){var t=$('mQ').querySelectorAll('.tabs button');for(var i=0;i<t.length;i++)t[i].onclick=function(){S.qt=this.getAttribute('data-t');paintQ()}})();
 
 /* ---------- dialog ---------- */
-function openModal(m,focusEl){S.opener=document.activeElement;S.modal=m;m.hidden=false;var f=focusEl||m.querySelector('[data-f]');if(f)f.focus()}
+function openModal(m,focusEl){S.opener=document.activeElement;S.modal=m;m.hidden=false;focusModalTarget(m,focusEl)}
 function closeModal(){if(!S.modal)return;S.modal.hidden=true;S.modal=null;var o=S.opener;S.opener=null;if(o&&o.focus&&document.body.contains(o)&&!o.hidden)o.focus();else scr.focus()}
 function showExit(){var m=$('mX');if(S.modal===m)return;if(S.modal)closeModal();openModal(m,$('xNo'))}
 $('xNo').onclick=function(){closeModal()};
@@ -1393,8 +1408,7 @@ document.addEventListener('keydown',function(e){
  if(dir){
   e.preventDefault();
   if(!S.modal&&S.full){
-   if(dir==='down')zap(1);else if(dir==='up')zap(-1);else if(dir==='left')setFull(false);
-   else{openQ();if(bodyTv()&&!$('tabR').hidden){S.qt='r';paintQ()}}
+   if(dir==='down')zap(1);else if(dir==='up')zap(-1);else if(dir==='left')setFull(false);else openQ();
    return;
   }
   nav(dir);return;
