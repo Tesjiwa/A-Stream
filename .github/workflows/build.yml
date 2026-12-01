@@ -38,13 +38,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk A-Stream.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Indonesia.apk
           gh release delete latest --yes --cleanup-tag || true
           {
-            echo "## A-Stream APK"
+            echo "## Indonesia APK"
             echo "Dibangun otomatis dari panel admin: build #${{ github.run_number }}, $(date -u +'%d %b %Y %H:%M UTC')."
             echo
-            echo "**Cara pasang:** unduh A-Stream.apk, izinkan pemasangan dari sumber tidak dikenal, lalu buka."
+            echo "**Cara pasang:** unduh Indonesia.apk, izinkan pemasangan dari sumber tidak dikenal, lalu buka."
             echo "Di TV: ketik alamat server + /apk di browser atau aplikasi Downloader."
           } > notes.md
-          gh release create latest A-Stream.apk --title "A-Stream APK terbaru" --notes-file notes.md
+          gh release create latest Indonesia.apk --title "Indonesia APK terbaru" --notes-file notes.md
