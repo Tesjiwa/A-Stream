@@ -380,7 +380,7 @@ body.tv .full .top,body.tv .full .bot{display:none!important}
 .tv-pad .d-u{top:.36rem;left:0;right:0;font-size:.54rem}
 .tv-pad .d-d{bottom:.36rem;left:0;right:0;font-size:.54rem}
 .tv-pad .d-l{left:.34rem;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);font-size:.48rem}
-.tv-pad .d-r{right:.34rem;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);font-size:.48rem}
+.tv-pad .d-r{right:.26rem;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);font-size:.39rem}
 .tv-pad i{font-style:normal;display:block;font-size:.64rem;color:#38bdf8}
 .tv-ok{position:absolute;z-index:2;left:50%;top:50%;width:2.7rem;height:2.7rem;margin-left:-1.35rem;margin-top:-1.35rem;border-radius:50%;border:2px solid #38bdf8;background:#0b1224;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 0 12px rgba(56,189,248,.35)}
 .tv-ok b{font-size:.8rem;font-weight:900;color:#fff}
@@ -423,7 +423,7 @@ body.tv .full .top,body.tv .full .bot{display:none!important}
             <span class="d-u"><i>▲</i>Channel</span>
             <span class="d-l"><i>◀</i>LIST CH</span>
             <div class="tv-ok"><b>OK</b><em>PILIH</em></div>
-            <span class="d-r"><i>▶</i>SERVER</span>
+            <span class="d-r"><i>▶</i>PENGATURAN</span>
             <span class="d-d">Channel<i>▼</i></span>
           </div>
           <div class="tv-back" id="tvBackPill"><b>↩ Back (Kembali)</b><small id="tvBackSub">Tekan 2x untuk Keluar</small></div>
@@ -1238,6 +1238,7 @@ function paintQ(){
  it.forEach(function(x){var e=document.createElement('button');e.className='qi'+(S.qs[S.qt]===x[0]?' on':'');e.setAttribute('data-f','1');e.innerHTML='<span></span>';e.firstChild.textContent=x[1];
   e.onclick=function(){S.qs[S.qt]=x[0];applyQ();paintQ();var n=b.querySelector('.on');if(n)n.focus()};b.appendChild(e)});
  if(one){var pn=document.createElement('p');pn.className='empty';pn.textContent='Sumber ini hanya menyediakan satu kualitas.';b.appendChild(pn)}
+ if(S.modal===$('mQ')&&(!document.activeElement||document.activeElement===document.body||!$('mQ').contains(document.activeElement))){var f0=b.querySelector('.on')||b.querySelector('.qi')||$('qOk');if(f0)f0.focus()}
 }
 function hlsPick(h,q){            /* cari level yang cocok dengan pilihan (tinggi + bitrate terdekat), bukan nomor urut */
  if(!q)return -1;var best=-1,bd=1e18;
@@ -1415,7 +1416,7 @@ document.addEventListener('keydown',function(e){
  }
  if(enter){
   if(a===q){e.preventDefault();editSearch();return}
-  if(S.full&&bodyTv()){e.preventDefault();if(!scr.classList.contains('ui'))showUI();else setFull(false);return}
+  if(!S.modal&&S.full&&bodyTv()){e.preventDefault();if(!scr.classList.contains('ui'))showUI();else setFull(false);return}
   if(a===scr){e.preventDefault();setFull(!S.full);return}
   if(a&&a.tagName==='BUTTON'){e.preventDefault();a.click();return}
   if(S.full){e.preventDefault();setFull(false);return}
