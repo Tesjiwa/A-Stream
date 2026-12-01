@@ -489,16 +489,23 @@ var $=function(id){return document.getElementById(id)};
 var ls={g:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var UA=navigator.userAgent||'';
 var WV=/; wv\)|Version\/4\.0 Chrome/i.test(UA);
-var IS_TV=WV||(/Android/i.test(UA)&&(!/Mobi/i.test(UA)||(navigator.maxTouchPoints||0)===0))||/BRAVIA|AFT|MIBOX|SHIELD|SmartTV|GoogleTV|Android TV|HG680|B860|STB|OTT|MBOX|X96|MXQ|TX3|TX6|H96|T95|HK1/i.test(UA)||/[?&]tv=1/.test(location.search)||ls.g('dtv_tv')==='1';
+var HAS_TOUCH=('ontouchstart' in window)||((navigator.maxTouchPoints||0)>0);
+var TV_UA=/BRAVIA|AFT|ADT-|MIBOX|SHIELD|SmartTV|GoogleTV|Android TV|Leanback|HG680|B860|STB|OTT|MBOX|X96|MXQ|TX3|TX6|H96|T95|HK1|Tizen|Web0S|WebOS/i.test(UA);
+var FORCE_TV=/[?&]tv=1\b/.test(location.search);
+var FORCE_MOB=/[?&]tv=0\b/.test(location.search);
+var IS_TV=FORCE_TV||(!FORCE_MOB&&(TV_UA||(/Android/i.test(UA)&&!HAS_TOUCH&&!/Mobi/i.test(UA))));
 function enableTvMode(){
- IS_TV=true;ls.s('dtv_tv','1');
+ IS_TV=true;
  if(!document.body)return;
  if(document.body.className.indexOf('tv')<0)document.body.className+=' tv';
  var a=document.getElementById('app');
  if(a&&a.className.indexOf('full')<0)a.className+=' full';
 }
-if(IS_TV)enableTvMode();
-document.addEventListener('DOMContentLoaded',function(){if(IS_TV)enableTvMode()});
+if(IS_TV){enableTvMode();}else{ls.s('dtv_tv','0');}
+document.addEventListener('DOMContentLoaded',function(){
+ if(IS_TV){enableTvMode();}
+ else if(document.body){document.body.className=document.body.className.replace(/\btv\b/g,'').trim();}
+});
 /* ---------- penemuan alamat server ----------
    Server berjalan di balik Cloudflare Quick Tunnel yang alamatnya berganti setiap dinyalakan. start_tunnel.py menulis
    alamat terbaru ke server.json di GitHub; halaman ini membacanya dari sana. Urutan pencarian:
@@ -653,7 +660,7 @@ var SPL_MS=2800,splT0=Date.now(),splDone=false;
 function hideSpl(){var s=$('spl');if(!s||splDone)return;splDone=true;s.className='spl out';setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},600)}
 function splReady(){var w=(S.lg&&LOGO.p&&!LOGO.url)?Promise.race([LOGO.p,new Promise(function(r){setTimeout(r,3000)})]):Promise.resolve();
  w.then(function(){setTimeout(hideSpl,Math.max(0,SPL_MS-(Date.now()-splT0)))})}
-if(NATIVE){enableTvMode();var s0=$('spl');if(s0&&s0.parentNode)s0.parentNode.removeChild(s0);splDone=true}
+if(NATIVE){var s0=$('spl');if(s0&&s0.parentNode)s0.parentNode.removeChild(s0);splDone=true}
 else setTimeout(hideSpl,9000);
 
 /* ---------- util ---------- */
@@ -1485,7 +1492,7 @@ document.addEventListener('keydown',function(e){
  var chDn=key==='ChannelDown'||key==='PageDown'||key==='MediaTrackPrevious'||(noKey&&(k===167||k===34||k===88));
  var isNum=/^[0-9]$/.test(key||'');
  if(!(dir||enter||isBack||chUp||chDn||isNum))return;
- if(document.body.className.indexOf('tv')<0){enableTvMode();if(!S.full)setFull(true)}
+ if(!HAS_TOUCH&&/Android/i.test(UA)&&document.body.className.indexOf('tv')<0){enableTvMode();if(!S.full)setFull(true)}
  bumpFull();
  if(S.unmute){S.unmute=false;v.muted=false}
  var a=document.activeElement,typing=a===q&&!q.readOnly;
