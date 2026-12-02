@@ -335,7 +335,8 @@ body.tv .row:focus{background:var(--grad);border-color:transparent;transform:non
 /* ---------- logo menggantikan teks nama, watermark pemutar, layar pembuka ---------- */
 .blogo{display:block;height:2.5rem;width:auto;max-width:100%;object-fit:contain}
 :root[data-theme=light] .panel header .blogo{background:#0b0d1c;padding:.3rem .75rem;border-radius:.7rem;box-sizing:content-box}
-.wmk{position:absolute;top:3.5%;right:2.5%;height:12%;min-height:2.6rem;max-height:6.5rem;width:auto;max-width:28%;object-fit:contain;opacity:.65;pointer-events:none;z-index:1;filter:drop-shadow(0 1px 4px rgba(0,0,0,.65))}
+.wmk{position:absolute;bottom:4.5%;left:2.8%;height:11%;min-height:2.3rem;max-height:5.8rem;width:auto;max-width:26%;object-fit:contain;opacity:.35;pointer-events:none;z-index:1;transition:bottom .2s,opacity .2s;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+body:not(.tv) .screen.ui .wmk.pos-bl,body:not(.tv) .screen.ui .wmk.pos-br{bottom:4.5rem}
 .spl{position:fixed;left:0;top:0;right:0;bottom:0;z-index:200;background:radial-gradient(circle at 50% 38%,rgba(70,90,230,.32),#05071a 64%);display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .5s}
 .spl.out{opacity:0;pointer-events:none}
 .splc{width:100%;padding:0 1rem}
@@ -635,6 +636,20 @@ function logoLoad(v){
  return LOGO.p=F('/logo?v='+v).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.blob()}).then(trimBlob).then(function(u){LOGO.v=v;LOGO.url=u;return u})
   .catch(function(){LOGO.fail=v;LOGO.p=null;return ''});
 }
+S.wm=ls.g('dtv_wm',{on:true,pos:'bl',op:35});
+function applyWm(w){
+ w=w||{};
+ var opv=parseInt(w.op,10);if(isNaN(opv))opv=35;
+ S.wm={on:w.on!==false,pos:(/^(bl|br|tl|tr)$/.test(w.pos||'')?w.pos:'bl'),op:Math.max(5,Math.min(100,opv))};
+ var wk=$('wmk');if(!wk)return;
+ wk.className='wmk pos-'+S.wm.pos;
+ wk.style.top=(S.wm.pos==='tl'||S.wm.pos==='tr')?'3.5%':'auto';
+ wk.style.bottom=(S.wm.pos==='bl'||S.wm.pos==='br')?'4.5%':'auto';
+ wk.style.left=(S.wm.pos==='tl'||S.wm.pos==='bl')?'2.8%':'auto';
+ wk.style.right=(S.wm.pos==='tr'||S.wm.pos==='br')?'2.8%':'auto';
+ wk.style.opacity=(S.wm.op/100).toFixed(2);
+ wk.hidden=!(S.wm.on&&S.lg&&LOGO.fail!==S.lg&&LOGO.v===S.lg&&LOGO.url);
+}
 function brand(n){
  try{
   S.nm=n||'DhanyTV';document.title=S.nm;
@@ -643,15 +658,16 @@ function brand(n){
   if(lg&&LOGO.fail!==lg){
    if(LOGO.v===lg&&LOGO.url){
     w1.innerHTML='<img class="blogo" alt="'+esc(S.nm)+'" src="'+LOGO.url+'">';w2.innerHTML='';
-    if(wk){wk.src=LOGO.url;wk.hidden=false}
+    if(wk)wk.src=LOGO.url;
     if(si){si.src=LOGO.url;si.hidden=false}if(st)st.hidden=true;
    }else{
-    w1.innerHTML='';w2.innerHTML='';if(wk)wk.hidden=true;if(si)si.hidden=true;if(st)st.hidden=true;
+    w1.innerHTML='';w2.innerHTML='';if(si)si.hidden=true;if(st)st.hidden=true;
     logoLoad(lg).then(function(){if(S.lg===lg)brand(S.nm)});
    }
   }else{
-   w1.innerHTML=a;w2.innerHTML=a;if(wk)wk.hidden=true;if(si)si.hidden=true;if(st){st.hidden=false;st.innerHTML=a}
+   w1.innerHTML=a;w2.innerHTML=a;if(si)si.hidden=true;if(st){st.hidden=false;st.innerHTML=a}
   }
+  applyWm(S.wm);
   if(!S.cur)$('tName').textContent=S.nm;
   try{if(window.DhanyTV&&DhanyTV.setName)DhanyTV.setName(S.nm)}catch(e){}
  }catch(e){}
@@ -706,7 +722,7 @@ function load(first){if(IS_TV)enableTvMode();
   if(rb)brand(d.nm||S.nm);
   var hadNd=JSON.stringify(S.nodes||[]);S.nodes=cleanNodes(d.nodes);
   S.pm=d.pm||'auto';S.af=d.af==null?6:d.af;if(d.th&&d.th!==ls.g('dtv_th','dark')){ls.s('dtv_th',d.th)}document.documentElement.setAttribute('data-theme',d.th||'dark');
-  applyColors(d.col||{});ls.s('dtv_col',d.col||{});      /* warna aksen / kontrol pemutar / label live dari pengaturan admin */
+  applyColors(d.col||{});ls.s('dtv_col',d.col||{});if(d.wm){ls.s('dtv_wm',d.wm);applyWm(d.wm)}      /* warna aksen / kontrol pemutar / label live dari pengaturan admin */
   if(S.modal===$('mQ')&&hadNd!==JSON.stringify(S.nodes))paintQ();
   if(d.v===S.ver&&!first)return;
   S.ver=d.v;S.top=d.top||'';S.all=d.c;S.num={};var nowCh=false;d.c.forEach(function(c,i){S.num[c.i]=i+1;if(S.cur&&S.cur.i===c.i){var o=S.cur;S.cur=c;if(o.n!==c.n||o.l!==c.l||o.g!==c.g)nowCh=true}});
