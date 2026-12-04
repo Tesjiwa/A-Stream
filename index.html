@@ -299,8 +299,11 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050a14;color:#f1f5f
         }
       }).catch(function(e){
         if (e && e.message === 'blocked') return;
-        busy = false; val = ''; paint();
-        failAnim('Gagal terhubung: ' + (e && e.message ? e.message : 'cek server'));
+        BASE = '';
+        resolveServer().then(function(ns){
+          busy = false; val = ''; paint();
+          failAnim(ns ? 'Tunnel diperbarui, silakan masukkan PIN lagi.' : 'Gagal terhubung: pastikan tunnel menyala atau atur alamat server.');
+        });
       });
     });
   }
