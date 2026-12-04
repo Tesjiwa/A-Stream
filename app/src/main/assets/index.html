@@ -609,6 +609,8 @@ function recover(old){
 }
 function tunnelLost(old){if(BASE!==old)return Promise.resolve(true);return ping(BASE).then(function(ok){return ok?false:recover(old)})}
 /* ID perangkat permanen (localStorage + sessionStorage + Cookie) agar tetap terkunci meski IP berganti */
+var DTV_APP_VER=2;
+try{document.cookie='dtv_cv='+DTV_APP_VER+'; path=/; max-age=315360000; SameSite=Lax'}catch(e){}
 var DTV_DID=(function(){
  var id='';
  try{id=localStorage.getItem('dtv_did')||''}catch(e){}
@@ -651,9 +653,14 @@ var DTV_DID=(function(){
     init=init?Object.assign({},init):{};
     var h=new Headers(init.headers||(typeof input!=='string'&&input&&input.headers)||undefined);
     if(!h.has('X-DTV-Device'))h.set('X-DTV-Device',DTV_DID);
+    if(!h.has('X-DTV-Client-Ver'))h.set('X-DTV-Client-Ver',String(DTV_APP_VER));
     init.headers=h;
    }
    return origFetch.call(this,input,init).then(function(res){
+    if(res&&res.status===426&&isSrvUrl(url)){
+     res.clone().json().then(function(j){if(window._showOutdated)window._showOutdated(j)}).catch(function(){if(window._showOutdated)window._showOutdated({})});
+     return res;
+    }
     if(res&&res.status===403&&isSrvUrl(url)){
      var xb=res.headers&&res.headers.get&&res.headers.get('x-dtv-blocked');
      if(xb==='1'){
@@ -675,8 +682,12 @@ var DTV_DID=(function(){
   XMLHttpRequest.prototype.send=function(){
    var self=this;
    if(isSrvUrl(self._dtvU)){
-    try{self.setRequestHeader('X-DTV-Device',DTV_DID)}catch(e){}
+    try{self.setRequestHeader('X-DTV-Device',DTV_DID);self.setRequestHeader('X-DTV-Client-Ver',String(DTV_APP_VER))}catch(e){}
     self.addEventListener('readystatechange',function(){
+     if(self.readyState===4&&self.status===426){
+      var ju={};try{ju=JSON.parse(self.responseText)}catch(e){}
+      if(window._showOutdated)window._showOutdated(ju);
+     }
      if(self.readyState===4&&self.status===403){
       var xb='';try{xb=self.getResponseHeader('x-dtv-blocked')||''}catch(e){}
       if(xb==='1'||/diblokir/i.test(self.responseText||'')){
@@ -699,8 +710,13 @@ function F(path,o){
    o=o||{};var hh=Object.assign({},o.headers||{});
    var tk=(localStorage.getItem('dtv_tok')||'');if(tk)hh['X-DTV-Token']=tk;
    hh['X-DTV-Device']=DTV_DID;
+   hh['X-DTV-Client-Ver']=String(DTV_APP_VER);
    o.headers=hh;
    return fetch(b0+path,o).then(function(r){
+    if(r.status===426){
+     r.clone().json().then(function(j){if(window._showOutdated)window._showOutdated(j)}).catch(function(){if(window._showOutdated)window._showOutdated({})});
+     return r;
+    }
     if(r.status===403){
      var xb=r.headers&&r.headers.get&&r.headers.get('x-dtv-blocked');
      if(xb==='1'){if(window._showBlocked)window._showBlocked({did:DTV_DID});return r;}
@@ -1141,7 +1157,7 @@ function next(){
    url=nodeUrl(a.nd,s.p);       /* lewat gateway server utama: sama asal dengan halaman, bebas mixed-content */
   }
   $('nGrp').textContent=S.cur.g+(S.cur.s.length>1?' · '+S.cur.s.length+' sumber':'')+(a.nd?' · '+nodeName(a.nd):'');
-  var _tk=(localStorage.getItem('dtv_tok')||'');if(url&&BASE&&url.indexOf(BASE)===0){if(_tk)url+=(url.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);url+=(url.indexOf('?')>=0?'&':'?')+'dtv_did='+encodeURIComponent(DTV_DID);}
+  var _tk=(localStorage.getItem('dtv_tok')||'');if(url&&BASE&&url.indexOf(BASE)===0){if(_tk)url+=(url.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);url+=(url.indexOf('?')>=0?'&':'?')+'dtv_did='+encodeURIComponent(DTV_DID)+'&dtv_cv='+DTV_APP_VER;}
   var sk=s.p||s.u||'',bk=S.cur.i+'|'+sk+'|'+(a.nd||(a.px?'px':'dir'));
   S.curA={c:S.cur.i,i:a.i,m:s.m||'hls',u:s.u,sk:sk,bk:bk,px:a.px?1:0,us:a.nd?1:0,nd:a.nd||''};if(window._updBadges)window._updBadges();
   var tag=(a.nd?'node '+nodeName(a.nd):a.px?'proxy':'langsung')+(S.cur.s.length>1?' #'+(a.i+1):'');
@@ -1993,6 +2009,60 @@ setInterval(function(){if(BASE&&!window._IS_BLOCKED)F('/api/ping').catch(functio
 })();
 </script>
 <!-- ===== DTV BLOCK GATE (akhir) ===== -->
+<!-- ===== DTV UPDATE GATE (mulai) ===== -->
+<style>
+#dtvUpdateGate{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#070b14;color:#f1f5f9;font-family:system-ui,-apple-system,Roboto,sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+#dtvUpdateGate.show{display:-webkit-flex;display:flex}
+.dtv-upd-box{max-width:420px;width:100%;padding:26px 22px;border-radius:18px;border:1px solid rgba(245,158,11,.42);background:#101729;box-shadow:0 24px 60px rgba(0,0,0,.78)}
+.dtv-upd-ico{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgba(245,158,11,.16);color:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+.dtv-upd-code{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#fbbf24;font-size:11px;font-weight:700;margin-bottom:10px}
+.dtv-upd-box h2{margin:0 0 8px;font-size:20px;font-weight:800;color:#fff}
+.dtv-upd-box p{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:#cbd5e1}
+.dtv-upd-btn{width:100%;padding:11px 16px;border:0;border-radius:11px;background:#f59e0b;color:#111827;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:8px;text-decoration:none;display:block;box-sizing:border-box}
+.dtv-upd-btn.sec{background:rgba(255,255,255,.08);color:#e2e8f0;font-weight:700;margin-bottom:0}
+</style>
+<div id="dtvUpdateGate" role="alertdialog" aria-modal="true">
+  <div class="dtv-upd-box">
+    <div class="dtv-upd-ico">⬆️</div>
+    <div class="dtv-upd-code" id="dtvUpdCode">KODE: APP_OUTDATED (HTTP 426)</div>
+    <h2>Pembaruan Diperlukan</h2>
+    <p id="dtvUpdMsg">Aplikasi menggunakan versi lama. Harap perbarui ke versi lebih baru.</p>
+    <a id="dtvUpdLink" class="dtv-upd-btn" href="#" target="_blank" rel="noopener" hidden>Unduh Versi Terbaru</a>
+    <button type="button" class="dtv-upd-btn sec" id="bUpdReload">Muat Ulang / Periksa Lagi</button>
+  </div>
+</div>
+<script>
+(function(){
+ window._showOutdated=function(info){
+  window._IS_OUTDATED=true;
+  try{
+   var vid=document.querySelector('video');
+   if(vid){vid.pause();vid.removeAttribute('src');vid.load();}
+  }catch(e){}
+  var g=document.getElementById('dtvUpdateGate');
+  var c=document.getElementById('dtvUpdCode');
+  var m=document.getElementById('dtvUpdMsg');
+  var a=document.getElementById('dtvUpdLink');
+  var code=(info&&info.code)||'APP_OUTDATED';
+  var cv=(info&&info.client_ver)||window.DTV_APP_VER||1;
+  var mv=(info&&info.min_ver)||2;
+  if(c)c.textContent='KODE: '+code+' (HTTP 426 · v'+cv+' → v'+mv+')';
+  if(m)m.textContent=(info&&(info.message||info.error))||'Aplikasi menggunakan versi lama. Harap perbarui ke versi lebih baru.';
+  if(a){
+   if(info&&info.update_url){a.href=info.update_url;a.hidden=false;}
+   else{a.hidden=true;}
+  }
+  if(g){
+   g.classList.add('show');
+   var target=(a&&!a.hidden)?a:document.getElementById('bUpdReload');
+   if(target)target.focus();
+  }
+ };
+ var rb=document.getElementById('bUpdReload');
+ if(rb)rb.onclick=function(){location.reload()};
+})();
+</script>
+<!-- ===== DTV UPDATE GATE (akhir) ===== -->
 <!-- ===== DTV PIN GATE v2 (mulai) ===== -->
 <style>
 /* Sengaja tanpa inset, flex-gap, min()/clamp(), dan blur: aman untuk WebView Android TV lama.
