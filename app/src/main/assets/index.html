@@ -608,13 +608,103 @@ function recover(old){
  return REC.then(function(){return BASE!==old});
 }
 function tunnelLost(old){if(BASE!==old)return Promise.resolve(true);return ping(BASE).then(function(ok){return ok?false:recover(old)})}
+/* ID perangkat permanen (localStorage + sessionStorage + Cookie) agar tetap terkunci meski IP berganti */
+var DTV_DID=(function(){
+ var id='';
+ try{id=localStorage.getItem('dtv_did')||''}catch(e){}
+ if(!id){try{id=sessionStorage.getItem('dtv_did')||''}catch(e){}}
+ if(!id){var m=document.cookie.match(/(?:^|;\s*)dtv_did=([A-Za-z0-9_-]{8,64})/);if(m)id=m[1]}
+ if(!id||!/^[A-Za-z0-9_-]{8,64}$/.test(id)){
+  var rnd='';
+  try{var a=new Uint8Array(10);crypto.getRandomValues(a);for(var i=0;i<a.length;i++)rnd+=('0'+a[i].toString(16)).slice(-2)}catch(e){rnd=Math.random().toString(36).slice(2)+Date.now().toString(36)}
+  id='dtv-'+rnd.slice(0,20);
+ }
+ try{localStorage.setItem('dtv_did',id)}catch(e){}
+ try{sessionStorage.setItem('dtv_did',id)}catch(e){}
+ try{document.cookie='dtv_did='+id+'; path=/; max-age=315360000; SameSite=Lax'}catch(e){}
+ window._DTV_DID=id;
+ return id;
+})();
+
+/* Interceptor global fetch & XHR: menyisipkan X-DTV-Device & langsung mengunci layar bila server membalas 403 Blokir */
+(function(){
+ function isSrvUrl(u){
+  if(!u)return false;
+  var s=String(u);
+  if(s.charAt(0)==='/')return true;
+  var b=window._DTV_BASE||BASE||'';
+  return b&&s.indexOf(b)===0;
+ }
+ function onBlocked(info){
+  try{localStorage.setItem('dtv_blk_lock',JSON.stringify(info||{did:DTV_DID,at:Date.now()}))}catch(e){}
+  try{localStorage.removeItem('dtv_tok')}catch(e){}
+  if(window._showBlocked)window._showBlocked(info);
+ }
+ window._clearBlocked=function(){
+  try{localStorage.removeItem('dtv_blk_lock')}catch(e){}
+ };
+ if(window.fetch){
+  var origFetch=window.fetch;
+  window.fetch=function(input,init){
+   var url=(typeof input==='string')?input:(input&&input.url)||'';
+   if(isSrvUrl(url)){
+    init=init?Object.assign({},init):{};
+    var h=new Headers(init.headers||(typeof input!=='string'&&input&&input.headers)||undefined);
+    if(!h.has('X-DTV-Device'))h.set('X-DTV-Device',DTV_DID);
+    init.headers=h;
+   }
+   return origFetch.call(this,input,init).then(function(res){
+    if(res&&res.status===403&&isSrvUrl(url)){
+     var xb=res.headers&&res.headers.get&&res.headers.get('x-dtv-blocked');
+     if(xb==='1'){
+      res.clone().json().then(function(j){onBlocked(j)}).catch(function(){onBlocked({did:DTV_DID})});
+     }else{
+      res.clone().text().then(function(tx){if(/diblokir/i.test(tx))onBlocked({did:DTV_DID})}).catch(function(){});
+     }
+    }
+    return res;
+   });
+  };
+ }
+ if(window.XMLHttpRequest){
+  var origOpen=XMLHttpRequest.prototype.open,origSend=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open=function(m,u){
+   this._dtvU=u;
+   return origOpen.apply(this,arguments);
+  };
+  XMLHttpRequest.prototype.send=function(){
+   var self=this;
+   if(isSrvUrl(self._dtvU)){
+    try{self.setRequestHeader('X-DTV-Device',DTV_DID)}catch(e){}
+    self.addEventListener('readystatechange',function(){
+     if(self.readyState===4&&self.status===403){
+      var xb='';try{xb=self.getResponseHeader('x-dtv-blocked')||''}catch(e){}
+      if(xb==='1'||/diblokir/i.test(self.responseText||'')){
+       var j={did:DTV_DID};try{j=JSON.parse(self.responseText)}catch(e){}
+       onBlocked(j);
+      }
+     }
+    });
+   }
+   return origSend.apply(this,arguments);
+  };
+ }
+})();
+
 /* fetch ke server; gagal sambung / error tunnel (530, 502-504 pada /api) -> cari alamat baru lalu ulangi sekali */
 function F(path,o){
  return READY.then(function(){
   function go(again){
    var b0=BASE;window._DTV_BASE=b0;
-   o=o||{};var hh=Object.assign({},o.headers||{});var tk=(localStorage.getItem('dtv_tok')||'');if(tk)hh['X-DTV-Token']=tk;o.headers=hh;
+   o=o||{};var hh=Object.assign({},o.headers||{});
+   var tk=(localStorage.getItem('dtv_tok')||'');if(tk)hh['X-DTV-Token']=tk;
+   hh['X-DTV-Device']=DTV_DID;
+   o.headers=hh;
    return fetch(b0+path,o).then(function(r){
+    if(r.status===403){
+     var xb=r.headers&&r.headers.get&&r.headers.get('x-dtv-blocked');
+     if(xb==='1'){if(window._showBlocked)window._showBlocked({did:DTV_DID});return r;}
+    }
     if(r.status===401&&path!=='/api/auth'){window._NEED_PIN=true;if(window._askPin)window._askPin();}
     if(!again&&(r.status===530||(path.indexOf('/api/')===0&&(r.status===502||r.status===503||r.status===504))))
      return recover(b0).then(function(ch){return ch?go(true):r});
@@ -1051,7 +1141,7 @@ function next(){
    url=nodeUrl(a.nd,s.p);       /* lewat gateway server utama: sama asal dengan halaman, bebas mixed-content */
   }
   $('nGrp').textContent=S.cur.g+(S.cur.s.length>1?' · '+S.cur.s.length+' sumber':'')+(a.nd?' · '+nodeName(a.nd):'');
-  var _tk=(localStorage.getItem('dtv_tok')||'');if(_tk&&url&&BASE&&url.indexOf(BASE)===0){url+=(url.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);}
+  var _tk=(localStorage.getItem('dtv_tok')||'');if(url&&BASE&&url.indexOf(BASE)===0){if(_tk)url+=(url.indexOf('?')>=0?'&':'?')+'dtv_tok='+encodeURIComponent(_tk);url+=(url.indexOf('?')>=0?'&':'?')+'dtv_did='+encodeURIComponent(DTV_DID);}
   var sk=s.p||s.u||'',bk=S.cur.i+'|'+sk+'|'+(a.nd||(a.px?'px':'dir'));
   S.curA={c:S.cur.i,i:a.i,m:s.m||'hls',u:s.u,sk:sk,bk:bk,px:a.px?1:0,us:a.nd?1:0,nd:a.nd||''};if(window._updBadges)window._updBadges();
   var tag=(a.nd?'node '+nodeName(a.nd):a.px?'proxy':'langsung')+(S.cur.s.length>1?' #'+(a.i+1):'');
@@ -1818,12 +1908,91 @@ function boot(again){
    ['Coba lagi',function(){closeModal();boot(true)},'xp'],['Atur alamat server',askServer,'xn']]);
  }).then(splReady);
 }
+(function(){
+ var lk=null;try{lk=JSON.parse(localStorage.getItem('dtv_blk_lock')||'null')}catch(e){}
+ if(lk&&window._showBlocked)window._showBlocked(lk);
+})();
 boot();
 setInterval(refresh,90000);
-setInterval(tickEv,10000);      /* badge jam -> SEDANG LIVE -> Selesai berganti sendiri tanpa menunggu data baru dari server */
+setInterval(tickEv,10000);
+setInterval(function(){if(BASE&&!window._IS_BLOCKED)F('/api/ping').catch(function(){})},10000);      /* badge jam -> SEDANG LIVE -> Selesai berganti sendiri tanpa menunggu data baru dari server */
 })();
 </script>
 
+<!-- ===== DTV BLOCK GATE (mulai) ===== -->
+<style>
+#dtvBlockGate{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#070913;color:#f1f5f9;font-family:system-ui,-apple-system,Roboto,sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+#dtvBlockGate.show{display:-webkit-flex;display:flex}
+.dtv-blk-box{max-width:410px;width:100%;padding:26px 22px;border-radius:18px;border:1px solid rgba(239,68,68,.38);background:#101426;box-shadow:0 24px 60px rgba(0,0,0,.75)}
+.dtv-blk-ico{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:rgba(239,68,68,.16);color:#ef4444;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+.dtv-blk-box h2{margin:0 0 8px;font-size:20px;font-weight:800;color:#fff}
+.dtv-blk-box p{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#94a3b8}
+.dtv-blk-meta{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#cbd5e1;margin-bottom:16px;word-break:break-all}
+.dtv-blk-btn{width:100%;padding:11px 16px;border:0;border-radius:11px;background:#ef4444;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
+.dtv-blk-btn:disabled{opacity:.6}
+.dtv-blk-st{margin-top:10px;font-size:11.5px;color:#fca5a5;min-height:16px}
+</style>
+<div id="dtvBlockGate" role="alertdialog" aria-modal="true">
+  <div class="dtv-blk-box">
+    <div class="dtv-blk-ico">⛔</div>
+    <h2>Akses Perangkat Diblokir</h2>
+    <p>Perangkat Anda telah diblokir oleh Admin sehingga tidak dapat membuka atau menonton siaran di aplikasi ini.</p>
+    <div class="dtv-blk-meta" id="dtvBlkMeta">ID Perangkat: -</div>
+    <button type="button" class="dtv-blk-btn" id="bBlkCheck">Periksa Status Blokir</button>
+    <div class="dtv-blk-st" id="dtvBlkSt"></div>
+  </div>
+</div>
+<script>
+(function(){
+ window._showBlocked=function(info){
+  window._IS_BLOCKED=true;
+  try{
+   var vid=document.querySelector('video');
+   if(vid){vid.pause();vid.removeAttribute('src');vid.load();}
+  }catch(e){}
+  var g=document.getElementById('dtvBlockGate');
+  var m=document.getElementById('dtvBlkMeta');
+  var did=(info&&info.did)||window._DTV_DID||'';
+  var ip=(info&&info.ip)||'';
+  if(m)m.textContent='ID Perangkat: '+(did||'-')+(ip?' · IP: '+ip:'');
+  if(g){
+   g.classList.add('show');
+   var bt=document.getElementById('bBlkCheck');
+   if(bt)bt.focus();
+  }
+ };
+ var btn=document.getElementById('bBlkCheck');
+ if(btn){
+  btn.onclick=function(){
+   var st=document.getElementById('dtvBlkSt');
+   btn.disabled=true;
+   if(st)st.textContent='Memeriksa izin ke server…';
+   var b=window._DTV_BASE||'';
+   var did=window._DTV_DID||'';
+   fetch(b+'/api/ping?dtv_did='+encodeURIComponent(did)+'&_t='+Date.now(),{
+    cache:'no-store',
+    headers:{'X-DTV-Device':did}
+   }).then(function(r){
+    if(r.status===403)throw new Error('Masih diblokir');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    if(window._clearBlocked)window._clearBlocked();
+    window._IS_BLOCKED=false;
+    location.reload();
+   }).catch(function(){
+    btn.disabled=false;
+    if(st)st.textContent='Akses masih diblokir oleh Admin ('+new Date().toLocaleTimeString('id-ID')+').';
+   });
+  };
+ }
+ document.addEventListener('keydown',function(e){
+  if(window._IS_BLOCKED){
+   var b=document.getElementById('bBlkCheck');
+   if(b&&document.activeElement!==b)b.focus();
+  }
+ },true);
+})();
+</script>
+<!-- ===== DTV BLOCK GATE (akhir) ===== -->
 <!-- ===== DTV PIN GATE v2 (mulai) ===== -->
 <style>
 /* Sengaja tanpa inset, flex-gap, min()/clamp(), dan blur: aman untuk WebView Android TV lama.
