@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050a14">
+<title>A-Stream · Verifikasi PIN</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#050a14;color:#f1f5f9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+#dtvPinGate{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;display:flex;overflow:auto;background:#050a14;color:#fff;font-size:16px;line-height:1.3}
+.pg-wrap{margin:auto;display:flex;flex-direction:column;align-items:center;padding:1em 0}
+.pg-info{width:17.5em;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pg-badge{width:3.4em;height:3.4em;border-radius:50%;background:#0c2438;border:.14em solid #0284c7;display:flex;align-items:center;justify-content:center;color:#38bdf8;margin:0 0 .8em}
+.pg-badge svg{width:1.6em;height:1.6em}
+#dtvPinGate svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg-info h3{margin:0 0 .3em;font-size:1.5em;line-height:1.2;font-weight:700;color:#fff}
+.pg-info p{margin:0;font-size:.95em;line-height:1.45;color:#cbd5e1}
+.pg-dots{display:flex;align-items:center;justify-content:center;height:2.2em;margin:.7em 0 0}
+.pg-dot{display:block;width:1.15em;height:1.15em;margin:0 .55em;border-radius:50%;border:.16em solid #64748b;background:transparent}
+.pg-dot.on{background:#38bdf8;border-color:#38bdf8;-webkit-transform:scale(1.2);transform:scale(1.2)}
+.pg-dots.shake{animation:pgShake .4s linear}
+.pg-dots.shake .pg-dot{border-color:#f87171}
+@keyframes pgShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-.8em)}40%,80%{transform:translateX(.8em)}}
+.pg-err{min-height:2.6em;margin:.25em 0 .35em;font-size:.95em;font-weight:600;line-height:1.35;color:#fca5a5}
+.pg-pad{display:flex;flex-wrap:wrap;width:16.2em;flex:none}
+.pg-btn{-webkit-appearance:none;appearance:none;display:flex;flex:none;align-items:center;justify-content:center;width:4.5em;height:4.5em;margin:.45em;padding:0;border:.14em solid #334155;border-radius:50%;background:#111c30;color:#fff;font-family:inherit;font-size:1em;cursor:pointer;outline:none;transition:transform .1s}
+.pg-btn span{font-size:1.9em;font-weight:600;line-height:1}
+.pg-btn.fn{background:#0a1220;color:#cbd5e1}
+.pg-btn.fn span{font-size:1.05em}
+.pg-btn svg{width:1.8em;height:1.8em}
+.pg-btn.is-focus,.pg-btn:focus{background:#0284c7;border-color:#bae6fd;color:#fff;box-shadow:0 0 0 .25em #38bdf8;-webkit-transform:scale(1.08);transform:scale(1.08)}
+.pg-btn:active{background:#0369a1;-webkit-transform:scale(.95);transform:scale(.95)}
+.pg-srv{margin-top:.8em;font-size:.82em;color:#64748b;background:none;border:0;cursor:pointer;text-decoration:underline;padding:.3em .6em}
+.pg-srv:hover,.pg-srv:focus{color:#38bdf8;outline:none}
+#dtvPinGate.pg-wide .pg-wrap{flex-direction:row;padding:0}
+#dtvPinGate.pg-wide .pg-info{align-items:flex-start;text-align:left;margin-right:3.5em}
+#dtvPinGate.pg-wide .pg-dots{justify-content:flex-start}
+#dtvPinGate.pg-wide .pg-dot:first-child{margin-left:.15em}
+#dtvBlkGate{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:#070b14;color:#f1f5f9;text-align:center}
+#dtvBlkGate.show{display:flex}
+.blk-box{max-width:400px;width:100%;padding:26px 22px;border-radius:16px;border:1px solid rgba(239,68,68,.42);background:#101729}
+.blk-ico{width:54px;height:54px;margin:0 auto 14px;border-radius:50%;background:rgba(239,68,68,.16);color:#ef4444;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+.blk-box h2{margin:0 0 8px;font-size:20px;font-weight:800;color:#fff}
+.blk-box p{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#cbd5e1}
+.blk-meta{font-family:monospace;font-size:11.5px;color:#94a3b8;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:8px;margin-bottom:14px;word-break:break-all}
+.blk-btn{width:100%;padding:11px 16px;border:0;border-radius:10px;background:#ef4444;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
+.blk-st{margin-top:10px;font-size:12px;color:#fca5a5;min-height:18px}
+</style>
+</head>
+<body>
+<div id="dtvPinGate" role="dialog" aria-modal="true" aria-label="Kunci Akses PIN">
+  <div class="pg-wrap">
+    <div class="pg-info">
+      <div class="pg-badge"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h3>Masukkan PIN Akses</h3>
+      <p id="pgSub">Menghubungkan ke server…</p>
+      <div class="pg-dots" id="pgDots"><i class="pg-dot"></i><i class="pg-dot"></i><i class="pg-dot"></i><i class="pg-dot"></i></div>
+      <div class="pg-err" id="pgErr" aria-live="polite"></div>
+    </div>
+    <div>
+      <div class="pg-pad" id="pgPad">
+        <button type="button" class="pg-btn" data-k="1" data-r="0" data-c="0"><span>1</span></button>
+        <button type="button" class="pg-btn" data-k="2" data-r="0" data-c="1"><span>2</span></button>
+        <button type="button" class="pg-btn" data-k="3" data-r="0" data-c="2"><span>3</span></button>
+        <button type="button" class="pg-btn" data-k="4" data-r="1" data-c="0"><span>4</span></button>
+        <button type="button" class="pg-btn" data-k="5" data-r="1" data-c="1"><span>5</span></button>
+        <button type="button" class="pg-btn" data-k="6" data-r="1" data-c="2"><span>6</span></button>
+        <button type="button" class="pg-btn" data-k="7" data-r="2" data-c="0"><span>7</span></button>
+        <button type="button" class="pg-btn" data-k="8" data-r="2" data-c="1"><span>8</span></button>
+        <button type="button" class="pg-btn" data-k="9" data-r="2" data-c="2"><span>9</span></button>
+        <button type="button" class="pg-btn fn" data-k="C" data-r="3" data-c="0"><span>Reset</span></button>
+        <button type="button" class="pg-btn" data-k="0" data-r="3" data-c="1"><span>0</span></button>
+        <button type="button" class="pg-btn fn" data-k="B" data-r="3" data-c="2" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+      </div>
+      <div style="text-align:center"><button type="button" class="pg-srv" id="bSetSrv">Atur alamat server</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="dtvBlkGate" role="alertdialog" aria-modal="true">
+  <div class="blk-box">
+    <div class="blk-ico">⛔</div>
+    <h2>Akses Perangkat Diblokir</h2>
+    <p>Perangkat Anda telah diblokir oleh Admin sehingga tidak dapat membuka atau menonton siaran pada aplikasi ini.</p>
+    <div class="blk-meta" id="dtvBlkMeta">ID Perangkat: -</div>
+    <button type="button" class="blk-btn" id="bBlkCheck">Periksa Status Blokir</button>
+    <div class="blk-st" id="dtvBlkSt"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var GH_REPO = 'Tesjiwa/A-Stream';
+  var DTV_APP_VER = 2;
+  var BASE = '';
+  var val = '', busy = false;
+  var gate = document.getElementById('dtvPinGate');
+  var dotsBox = document.getElementById('pgDots');
+  var dots = dotsBox.children;
+  var err = document.getElementById('pgErr');
+  var sub = document.getElementById('pgSub');
+  var pad = document.getElementById('pgPad');
+
+  function cleanUrl(v){
+    v = String(v || '').trim().replace(/\/+$/, '');
+    if (v && !/^https?:\/\//i.test(v)) v = 'http://' + v;
+    return v;
+  }
+  function lsGetJson(k){
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : ''; } catch(e) { return ''; }
+  }
+  function lsSetJson(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+  }
+
+  var DTV_DID = (function(){
+    var id = '';
+    try { id = localStorage.getItem('dtv_did') || ''; } catch(e) {}
+    if (!id) { try { id = sessionStorage.getItem('dtv_did') || ''; } catch(e) {} }
+    if (!id) { var m = document.cookie.match(/(?:^|;\s*)dtv_did=([A-Za-z0-9_-]{8,64})/); if (m) id = m[1]; }
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      var rnd = '';
+      try {
+        var a = new Uint8Array(10); crypto.getRandomValues(a);
+        for (var i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
+      } catch(e) { rnd = Math.random().toString(36).slice(2) + Date.now().toString(36); }
+      id = 'dtv-' + rnd.slice(0, 20);
+    }
+    try { localStorage.setItem('dtv_did', id); } catch(e) {}
+    try { sessionStorage.setItem('dtv_did', id); } catch(e) {}
+    try { document.cookie = 'dtv_did=' + id + '; path=/; max-age=315360000; SameSite=Lax'; } catch(e) {}
+    return id;
+  })();
+
+  function showBlocked(info){
+    try { localStorage.setItem('dtv_blk_lock', JSON.stringify(info || {did: DTV_DID, at: Date.now()})); } catch(e) {}
+    try { localStorage.removeItem('dtv_tok'); } catch(e) {}
+    var m = document.getElementById('dtvBlkMeta');
+    if (m) m.textContent = 'ID Perangkat: ' + ((info && info.did) || DTV_DID);
+    var g = document.getElementById('dtvBlkGate');
+    if (g) g.classList.add('show');
+  }
+
+  function timedFetch(u, opt, ms){
+    return new Promise(function(res, rej){
+      var t = setTimeout(function(){ rej(new Error('timeout')); }, ms || 6000);
+      fetch(u, opt).then(function(r){ clearTimeout(t); res(r); }, function(e){ clearTimeout(t); rej(e); });
+    });
+  }
+
+  function pingServer(u){
+    if (!u) return Promise.resolve(false);
+    return timedFetch(u + '/api/ping?dtv_did=' + encodeURIComponent(DTV_DID), {
+      cache: 'no-store',
+      headers: {'X-DTV-Device': DTV_DID, 'X-DTV-Client-Ver': String(DTV_APP_VER)}
+    }, 4500).then(function(r){
+      if (r.status === 403 && r.headers.get('x-dtv-blocked') === '1') {
+        showBlocked({did: DTV_DID});
+        return false;
+      }
+      return r.ok;
+    }).catch(function(){ return false; });
+  }
+
+  function ghServer(){
+    function pick(t){
+      var u = cleanUrl(JSON.parse(t).server_url);
+      if (!/^https?:\/\/[^\/]+$/i.test(u)) throw new Error('invalid');
+      return u;
+    }
+    return timedFetch('https://api.github.com/repos/' + GH_REPO + '/contents/server.json', {
+      headers: {'Accept': 'application/vnd.github.raw'}, cache: 'no-store'
+    }, 6500).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(pick)
+    .catch(function(){
+      return timedFetch('https://raw.githubusercontent.com/' + GH_REPO + '/HEAD/server.json?t=' + Date.now(), {
+        cache: 'no-store'
+      }, 6500).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(pick);
+    });
+  }
+
+  function resolveServer(){
+    var chain = Promise.resolve(null);
+    function tryU(u){
+      u = cleanUrl(u);
+      if (!u) return;
+      chain = chain.then(function(found){ return found || pingServer(u).then(function(ok){ return ok ? u : null; }); });
+    }
+    var q = /[?&]server=([^&]+)/.exec(location.search);
+    if (q) tryU(decodeURIComponent(q[1]));
+    tryU(lsGetJson('dtv_man'));
+    if (/^https?:/i.test(location.origin) && !/\.github\.io$/i.test(location.hostname) && !/\.invalid$/i.test(location.hostname)) {
+      tryU(location.origin);
+    }
+    chain = chain.then(function(found){
+      if (found) return found;
+      return ghServer().then(function(gu){
+        return pingServer(gu).then(function(ok){ return ok ? gu : null; });
+      }).catch(function(){ return null; });
+    });
+    chain = chain.then(function(found){
+      if (found) return found;
+      var saved = cleanUrl(lsGetJson('dtv_srv'));
+      return saved ? pingServer(saved).then(function(ok){ return ok ? saved : null; }) : null;
+    });
+    return chain.then(function(found){
+      if (found) {
+        BASE = found;
+        lsSetJson('dtv_srv', found);
+        sub.innerHTML = 'Lihat 4 digit PIN di Termux server.<br>Gunakan remote TV atau sentuh layar.';
+      } else {
+        sub.innerHTML = 'Server belum terhubung.<br>Pastikan tunnel menyala atau atur alamat server.';
+      }
+      return found;
+    });
+  }
+
+  function loadPlayerApp(tok){
+    busy = true;
+    err.textContent = 'Memuat antarmuka pemutar…';
+    return fetch(BASE + '/api/app', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-DTV-Token': tok,
+        'X-DTV-Device': DTV_DID,
+        'X-DTV-Client-Ver': String(DTV_APP_VER)
+      },
+      body: JSON.stringify({did: DTV_DID, cv: DTV_APP_VER})
+    }).then(function(r){
+      if (r.status === 403 && r.headers.get('x-dtv-blocked') === '1') {
+        showBlocked({did: DTV_DID});
+        throw new Error('blocked');
+      }
+      if (r.status === 401) {
+        try { localStorage.removeItem('dtv_tok'); } catch(e) {}
+        busy = false;
+        err.textContent = '';
+        return false;
+      }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text().then(function(html){
+        if (!html || html.indexOf('id="app"') < 0) throw new Error('Respon UI tidak valid');
+        var boot = '<script>try{localStorage.setItem("dtv_srv",' + JSON.stringify(JSON.stringify(BASE)) + ');localStorage.setItem("dtv_tok",' + JSON.stringify(tok) + ');localStorage.setItem("dtv_did",' + JSON.stringify(DTV_DID) + ');}catch(e){}<\/script>';
+        html = html.replace('<head>', '<head>' + boot);
+        document.open();
+        document.write(html);
+        document.close();
+        return true;
+      });
+    });
+  }
+
+  function paint(){
+    for (var i = 0; i < 4; i++) dots[i].classList.toggle('on', !!val[i]);
+  }
+  function failAnim(msg){
+    err.textContent = msg;
+    dotsBox.classList.remove('shake');
+    void dotsBox.offsetWidth;
+    dotsBox.classList.add('shake');
+  }
+
+  function submitPin(){
+    if (busy || val.length !== 4) return;
+    busy = true;
+    err.textContent = 'Memverifikasi PIN…';
+    var ready = BASE ? Promise.resolve(BASE) : resolveServer();
+    ready.then(function(srv){
+      if (!srv) {
+        busy = false; val = ''; paint();
+        failAnim('Server offline / tidak terjangkau.');
+        return;
+      }
+      fetch(srv + '/api/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-DTV-Device': DTV_DID,
+          'X-DTV-Client-Ver': String(DTV_APP_VER)
+        },
+        body: JSON.stringify({pin: val, did: DTV_DID})
+      }).then(function(r){
+        if (r.status === 403 && r.headers.get('x-dtv-blocked') === '1') {
+          showBlocked({did: DTV_DID});
+          throw new Error('blocked');
+        }
+        return r.json().then(function(j){ return {ok: r.ok, status: r.status, j: j}; });
+      }).then(function(res){
+        if (res.ok && res.j && res.j.token) {
+          try { localStorage.setItem('dtv_tok', res.j.token); } catch(e) {}
+          val = ''; paint();
+          return loadPlayerApp(res.j.token);
+        } else {
+          busy = false; val = ''; paint();
+          failAnim((res.j && res.j.error) || 'PIN salah, cek layar Termux.');
+        }
+      }).catch(function(e){
+        if (e && e.message === 'blocked') return;
+        busy = false; val = ''; paint();
+        failAnim('Gagal terhubung: ' + (e && e.message ? e.message : 'cek server'));
+      });
+    });
+  }
+
+  function press(k){
+    if (busy) return;
+    err.textContent = '';
+    dotsBox.classList.remove('shake');
+    if (k === 'C') { val = ''; paint(); return; }
+    if (k === 'B') { val = val.slice(0, -1); paint(); return; }
+    if (/^\d$/.test(k) && val.length < 4) {
+      val += k; paint();
+      if (val.length === 4) submitPin();
+    }
+  }
+
+  var row = 0, col = 0, lastKeyOk = 0;
+  var btns = pad.querySelectorAll('.pg-btn');
+  function btnAt(r, c){ return pad.querySelector('[data-r="' + r + '"][data-c="' + c + '"]'); }
+  function applyFocus(){
+    var el = btnAt(row, col);
+    if (!el) return;
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('is-focus', btns[i] === el);
+    try { el.focus({preventScroll: true}); } catch(e) { try { el.focus(); } catch(e2) {} }
+  }
+  function selectCell(r, c){
+    row = Math.max(0, Math.min(3, r));
+    col = Math.max(0, Math.min(2, c));
+    applyFocus();
+  }
+  function fit(){
+    var w = gate.clientWidth || window.innerWidth, h = gate.clientHeight || window.innerHeight;
+    var wide = w > h * 1.15;
+    gate.classList.toggle('pg-wide', wide);
+    var u = wide ? Math.min(w / 41, h / 24) : Math.min(w / 19, h / 43);
+    gate.style.fontSize = Math.max(8, Math.min(48, u)) + 'px';
+  }
+  pad.addEventListener('click', function(e){
+    var b = e.target;
+    while (b && b !== pad && b.tagName.toUpperCase() !== 'BUTTON') b = b.parentNode;
+    if (!b || b === pad) return;
+    if (e.detail === 0 && Date.now() - lastKeyOk < 400) return;
+    selectCell(+b.getAttribute('data-r'), +b.getAttribute('data-c'));
+    press(b.getAttribute('data-k'));
+  });
+  var NAMES = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Up:'up',Down:'down',Left:'left',Right:'right'};
+  var CODES = {19:'up',20:'down',21:'left',22:'right',37:'left',38:'up',39:'right',40:'down'};
+  document.addEventListener('keydown', function(e){
+    if (document.getElementById('dtvBlkGate').classList.contains('show')) return;
+    var k = e.key || '', kc = e.keyCode || e.which || 0;
+    if (/^[0-9]$/.test(k)) { e.preventDefault(); press(k); return; }
+    if (kc >= 48 && kc <= 57) { e.preventDefault(); press(String(kc - 48)); return; }
+    if (kc >= 96 && kc <= 105) { e.preventDefault(); press(String(kc - 96)); return; }
+    var dir = NAMES[k] || ((!k || k === 'Unidentified') ? CODES[kc] : '');
+    if (dir) {
+      e.preventDefault();
+      selectCell(row + (dir === 'down' ? 1 : dir === 'up' ? -1 : 0), col + (dir === 'right' ? 1 : dir === 'left' ? -1 : 0));
+      return;
+    }
+    if (k === 'Enter' || k === ' ' || k === 'Select' || k === 'DPAD_CENTER' || kc === 13 || kc === 23 || kc === 66) {
+      e.preventDefault(); lastKeyOk = Date.now();
+      var cur = btnAt(row, col); if (cur) press(cur.getAttribute('data-k'));
+      return;
+    }
+    if (k === 'Backspace' || k === 'Delete' || kc === 8 || kc === 46) {
+      e.preventDefault(); press('B');
+    }
+  }, true);
+
+  document.getElementById('bSetSrv').onclick = function(){
+    var cur = BASE || lsGetJson('dtv_man') || '';
+    var u = prompt('Masukkan alamat server (contoh: http://192.168.0.101:3000 atau https://...trycloudflare.com):', cur);
+    if (u === null) return;
+    u = cleanUrl(u);
+    lsSetJson('dtv_man', u);
+    BASE = '';
+    sub.textContent = 'Menghubungkan ke server baru…';
+    err.textContent = '';
+    resolveServer();
+  };
+
+  document.getElementById('bBlkCheck').onclick = function(){
+    var b = this, st = document.getElementById('dtvBlkSt');
+    b.disabled = true; st.textContent = 'Memeriksa izin ke server…';
+    var u = BASE || cleanUrl(lsGetJson('dtv_srv'));
+    pingServer(u).then(function(ok){
+      if (ok) {
+        try { localStorage.removeItem('dtv_blk_lock'); } catch(e) {}
+        location.reload();
+      } else {
+        b.disabled = false;
+        st.textContent = 'Akses masih diblokir oleh Admin (' + new Date().toLocaleTimeString('id-ID') + ').';
+      }
+    });
+  };
+
+  window.addEventListener('resize', fit);
+  fit();
+  applyFocus();
+
+  resolveServer().then(function(srv){
+    if (!srv) return;
+    var savedTok = '';
+    try { savedTok = localStorage.getItem('dtv_tok') || ''; } catch(e) {}
+    if (savedTok) {
+      loadPlayerApp(savedTok).catch(function(){
+        busy = false;
+        err.textContent = '';
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>
