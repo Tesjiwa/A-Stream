@@ -289,11 +289,9 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050a14;color:#f1f5f
         }
       }).catch(function(e){
         if (e && e.message === 'blocked') return;
-        BASE = '';
-        resolveServer().then(function(ns){
-          busy = false; val = ''; paint();
-          failAnim(ns ? 'Tunnel diperbarui, silakan masukkan PIN lagi.' : 'Gagal terhubung: pastikan tunnel menyala atau atur alamat server.');
-        });
+        var em = (e && e.message) ? e.message : 'Failed to fetch';
+        busy = false; val = ''; paint();
+        failAnim('Gagal (' + em + ') ke ' + (srv || '-') + '. Buka lewat Chrome / GitHub Pages.');
       });
     });
   }
