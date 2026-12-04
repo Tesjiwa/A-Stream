@@ -219,16 +219,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050a14;color:#f1f5f
   function loadPlayerApp(tok){
     busy = true;
     err.textContent = 'Memuat antarmuka pemutar…';
-    return fetch(BASE + '/api/app', {
-      method: 'POST',
-      cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-DTV-Token': tok,
-        'X-DTV-Device': DTV_DID,
-        'X-DTV-Client-Ver': String(DTV_APP_VER)
-      },
-      body: JSON.stringify({did: DTV_DID, cv: DTV_APP_VER})
+    var qApp = '?dtv_tok=' + encodeURIComponent(tok) + '&dtv_did=' + encodeURIComponent(DTV_DID) + '&dtv_cv=' + DTV_APP_VER + '&_t=' + Date.now();
+    return fetch(BASE + '/api/app' + qApp, {
+      method: 'GET',
+      cache: 'no-store'
     }).then(function(r){
       if (r.status === 403 && r.headers.get('x-dtv-blocked') === '1') {
         showBlocked({did: DTV_DID});
@@ -274,14 +268,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:#050a14;color:#f1f5f
         failAnim('Server offline / tidak terjangkau.');
         return;
       }
-      fetch(srv + '/api/auth', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-DTV-Device': DTV_DID,
-          'X-DTV-Client-Ver': String(DTV_APP_VER)
-        },
-        body: JSON.stringify({pin: val, did: DTV_DID})
+      var qAuth = '?pin=' + encodeURIComponent(val) + '&did=' + encodeURIComponent(DTV_DID) + '&dtv_did=' + encodeURIComponent(DTV_DID) + '&dtv_cv=' + DTV_APP_VER + '&_t=' + Date.now();
+      fetch(srv + '/api/auth' + qAuth, {
+        method: 'GET',
+        cache: 'no-store'
       }).then(function(r){
         if (r.status === 403 && r.headers.get('x-dtv-blocked') === '1') {
           showBlocked({did: DTV_DID});
